@@ -1,0 +1,43 @@
+<%- include('header') %>
+
+<div class="hero">
+  <h1>🍽️ Myers Weekly Dinner Planner</h1>
+  <p class="subtitle">Plan your week, approve the meals, get your grocery list.</p>
+  <a href="/plan/new" class="btn btn-primary btn-large">Start This Week's Plan →</a>
+</div>
+
+<div class="steps-overview">
+  <div class="step-card">
+    <div class="step-num">1</div>
+    <h3>Answer Questions</h3>
+    <p>How many dinners? Any schedule constraints? Requests or vetoes?</p>
+  </div>
+  <div class="step-card">
+    <div class="step-num">2</div>
+    <h3>Review & Approve</h3>
+    <p>See proposed meals. Approve, swap, or veto any recipe.</p>
+  </div>
+  <div class="step-card">
+    <div class="step-num">3</div>
+    <h3>Get Your List</h3>
+    <p>Finalize and get a consolidated grocery list grouped by H-E-B section.</p>
+  </div>
+</div>
+
+<% if (typeof recentPlans !== 'undefined' && recentPlans.length > 0) { %>
+<section class="recent-plans">
+  <h2>Recent Plans</h2>
+  <% recentPlans.forEach(function(p) { %>
+  <div class="plan-summary">
+    <strong><%= p.weekLabel %></strong>
+    <span class="plan-meals">
+      <% if (p.slots) { p.slots.forEach(function(s) { %>
+        <span class="meal-chip"><%= s.recipe ? s.recipe.title : '?' %></span>
+      <% }); } %>
+    </span>
+  </div>
+  <% }); %>
+</section>
+<% } %>
+
+<%- include('footer') %>

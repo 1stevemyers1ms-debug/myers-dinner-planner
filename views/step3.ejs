@@ -1,0 +1,67 @@
+<%- include('header') %>
+
+<div class="final-plan">
+  <h1>✅ Your Dinner Plan</h1>
+  <p class="subtitle"><%= plan.weekLabel %></p>
+  <% if (plan.testRun) { %>
+    <div class="alert alert-info">🧪 Test run — not logged to history.</div>
+  <% } %>
+
+  <section class="plan-table">
+    <h2>📅 Meals This Week</h2>
+    <table>
+      <thead><tr><th>Day</th><th>Servings</th><th>Recipe</th><th>Cook Time</th><th>Notes</th></tr></thead>
+      <tbody>
+        <% plan.slots.forEach(function(s) { %>
+        <tr>
+          <td><strong><%= s.day %></strong></td>
+          <td><%= s.servings %></td>
+          <td><%= s.recipe.title %></td>
+          <td><%= s.recipe.cookTime %> min</td>
+          <td>
+            <% if (s.recipe.flags.glutenFree) { %><span class="tag tag-gf">GF</span> <% } %>
+            <% if (s.recipe.flags.dairyFree) { %><span class="tag tag-df">DF</span> <% } %>
+            <% if (s.recipe.notes) { %><br><em><%= s.recipe.notes %></em><% } %>
+          </td>
+        </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="grocery-section">
+    <h2>🛒 Consolidated Grocery List</h2>
+    <p class="hint">Grouped by H-E-B Dripping Springs sections. Pantry staples excluded.</p>
+
+    <% if (plan.grocery) { %>
+      <% Object.keys(plan.grocery).forEach(function(dept) { %>
+        <div class="grocery-dept">
+          <h3><%= dept %> <span class="aisle-tag"><%= plan.grocery[dept].aisle %></span></h3>
+          <table class="grocery-table">
+            <thead><tr><th>Item</th><th>Qty</th><th>Unit</th><th>For</th></tr></thead>
+            <tbody>
+              <% plan.grocery[dept].items.forEach(function(item) { %>
+              <tr class="<%= item.optional ? 'optional-item' : '' %>">
+                <td><%= item.name %><%= item.optional ? ' (OPTIONAL)' : '' %></td>
+                <td><%= item.qty %></td>
+                <td><%= item.unit %></td>
+                <td class="recipe-refs"><%= item.recipes.join(', ') %></td>
+              </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% }); %>
+    <% } else { %>
+      <p>No grocery data available.</p>
+    <% } %>
+  </section>
+
+  <div class="final-actions no-print">
+    <button onclick="window.print()" class="btn btn-primary">🖨️ Print This Page</button>
+    <a href="/plan/new" class="btn btn-secondary">Plan Another Week</a>
+    <a href="/" class="btn btn-secondary">Home</a>
+  </div>
+</div>
+
+<%- include('footer') %>

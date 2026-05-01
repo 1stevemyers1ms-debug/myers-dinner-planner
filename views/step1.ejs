@@ -1,0 +1,72 @@
+<%- include('header') %>
+
+<h1>Step 1: Weekly Intake</h1>
+<form method="POST" action="/plan/propose" class="intake-form">
+
+  <!-- How many dinners -->
+  <div class="form-section">
+    <label for="count"><strong>How many dinners this week?</strong></label>
+    <select name="count" id="count" onchange="updateDays()">
+      <% for (var i = 1; i <= 7; i++) { %>
+        <option value="<%= i %>" <%= i === 7 ? 'selected' : '' %>><%= i %></option>
+      <% } %>
+    </select>
+  </div>
+
+  <!-- Which days to skip -->
+  <div class="form-section">
+    <label><strong>Skip any days?</strong> (check days already covered)</label>
+    <div class="day-checks">
+      <% ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].forEach(function(d) { %>
+        <label class="check-label">
+          <input type="checkbox" name="skippedDays" value="<%= d %>"> <%= d %>
+        </label>
+      <% }); %>
+    </div>
+  </div>
+
+  <!-- Per-day servings and constraints -->
+  <div class="form-section">
+    <label><strong>Servings &amp; constraints per day</strong></label>
+    <p class="hint">Default is 5 servings. Add notes like "quick meal" or "slow cooker".</p>
+    <div class="day-grid" id="dayGrid">
+      <% ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].forEach(function(d) { %>
+        <div class="day-row" data-day="<%= d %>">
+          <span class="day-name"><%= d %></span>
+          <input type="number" name="servings_<%= d %>" value="5" min="1" max="10" class="servings-input">
+          <input type="text" name="constraint_<%= d %>" placeholder="e.g. quick, slow cooker, grill" class="constraint-input">
+        </div>
+      <% }); %>
+    </div>
+  </div>
+
+  <!-- Requests -->
+  <div class="form-section">
+    <label for="requests"><strong>Any requests or preferences?</strong></label>
+    <textarea name="requests" id="requests" rows="3" placeholder="e.g. want one Mexican night, no soups, something with rice..."></textarea>
+  </div>
+
+  <!-- Session vetoes -->
+  <div class="form-section">
+    <label for="vetoes"><strong>Any recipe codes to skip this week?</strong></label>
+    <input type="text" name="vetoes" id="vetoes" placeholder="e.g. P05, B03">
+    <p class="hint">Comma-separated recipe codes. Leave blank if none.</p>
+  </div>
+
+  <!-- Test run -->
+  <div class="form-section">
+    <label class="check-label">
+      <input type="checkbox" name="testRun"> Test run (don&apos;t log to history)
+    </label>
+  </div>
+
+  <button type="submit" class="btn btn-primary btn-large">Generate Plan →</button>
+</form>
+
+<script>
+function updateDays() {
+  // Visual helper - no functional impact since server handles it
+}
+</script>
+
+<%- include('footer') %>

@@ -1,0 +1,76 @@
+<%- include('header') %>
+
+<h1>📜 Meal History & Vetoes</h1>
+
+<section class="history-section">
+  <h2>Vetoed Recipes</h2>
+  <% if (vetoes.length === 0) { %>
+    <p>No vetoed recipes.</p>
+  <% } else { %>
+    <div class="veto-list">
+      <% vetoes.forEach(function(code) { %>
+        <div class="veto-item">
+          <span><%= recipeMap[code] ? recipeMap[code].title : code %></span>
+          <button class="btn btn-sm btn-secondary" onclick="removeVeto('<%= code %>')">Restore</button>
+        </div>
+      <% }); %>
+    </div>
+  <% } %>
+</section>
+
+<section class="history-section">
+  <h2>Recent Meal History (30 days)</h2>
+  <% if (history.length === 0) { %>
+    <p>No history yet. Complete a plan to start tracking.</p>
+  <% } else { %>
+    <table>
+      <thead><tr><th>Recipe</th><th>Week</th><th>Date</th></tr></thead>
+      <tbody>
+        <% history.sort(function(a,b) { return b.ts - a.ts; }).forEach(function(h) { %>
+        <tr>
+          <td><%= recipeMap[h.code] ? recipeMap[h.code].title : h.code %></td>
+          <td><%= h.week || '' %></td>
+          <td><%= new Date(h.ts).toLocaleDateString() %></td>
+        </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  <% } %>
+</section>
+
+<section class="history-section">
+  <h2>Saved Plans</h2>
+  <% if (savedPlans.length === 0) { %>
+    <p>No saved plans yet.</p>
+  <% } else { %>
+    <% savedPlans.forEach(function(p) { %>
+      <div class="saved-plan">
+        <h3><%= p.weekLabel %></h3>
+        <ul>
+          <% if (p.slots) { p.slots.forEach(function(s) { %>
+            <li><strong><%= s.day %></strong>: <%= s.recipe ? s.recipe.title : 'N/A' %></li>
+          <% }); } %>
+        </ul>
+      </div>
+    <% }); %>
+  <% } %>
+</section>
+
+<div class="actions">
+  <a href="/" class="btn btn-secondary">← Home</a>
+  <a href="/plan/new" class="btn btn-primary">Start New Plan</a>
+</div>
+
+<script>
+async function removeVeto(code) {
+  const res = await fetch('/api/remove-veto', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ code: code })
+  });
+  const data = await res.json();
+  if (data.ok) location.reload();
+}
+</script>
+
+<%- include('footer') %>

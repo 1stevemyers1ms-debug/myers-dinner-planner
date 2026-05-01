@@ -1,0 +1,120 @@
+<%- include('header') %>
+
+<h1>Step 2: Review Your Meals</h1>
+<p class="subtitle">Approve each meal, swap it for something else, or veto it permanently.</p>
+
+<% if (plan.testRun) { %>
+  <div class="alert alert-info">🧪 Test run — meals will NOT be logged to history.</div>
+<% } %>
+
+<div class="meal-cards" id="mealCards">
+  <% plan.slots.forEach(function(slot, idx) { %>
+    <div class="meal-card" id="slot-<%= idx %>" data-index="<%= idx %>">
+      <div class="card-header">
+        <span class="card-day"><%= slot.day %></span>
+        <span class="card-servings"><%= slot.servings %> servings</span>
+        <span class="card-status status-<%= slot.status %>"><%= slot.status %></span>
+      </div>
+      <div class="card-body">
+        <h3><%= slot.recipe.title %></h3>
+        <p class="recipe-desc"><%= slot.recipe.description %></p>
+        <div class="recipe-meta">
+          <span class="tag"><%= slot.recipe.proteinType %></span>
+          <span class="tag">⏱ <%= slot.recipe.cookTime %> min</span>
+          <% if (slot.recipe.flags.glutenFree) { %><span class="tag tag-gf">GF</span><% } %>
+          <% if (slot.recipe.flags.dairyFree) { %><span class="tag tag-df">DF</span><% } %>
+          <% if (slot.recipe.flags.slowCooker) { %><span class="tag">🍲 Slow Cooker</span><% } %>
+          <% if (slot.recipe.flags.kidFriendly) { %><span class="tag">👶 Kid-Friendly</span><% } %>
+        </div>
+        <% if (slot.constraint) { %>
+          <p class="constraint-note">📋 Constraint: <%= slot.constraint %></p>
+        <% } %>
+        <% if (slot.recipe.notes) { %>
+          <p class="recipe-notes"><em><%= slot.recipe.notes %></em></p>
+        <% } %>
+      </div>
+      <div class="card-actions">
+        <button class="btn btn-approve" onclick="approveSlot(<%= idx %>)">✅ Approve</button>
+        <button class="btn btn-swap" onclick="showSwaps(<%= idx %>, '<%= slot.recipe.code %>', '<%= slot.recipe.proteinType %>')">🔄 Swap</button>
+        <button class="btn btn-veto" onclick="vetoSlot(<%= idx %>)">🚫 Veto</button>
+      </div>
+      <div class="swap-panel" id="swaps-<%= idx %>" style="display:none;">
+        <p><strong>Choose a replacement:</strong></p>
+        <div class="swap-list"></div>
+      </div>
+    </div>
+  <% }); %>
+</div>
+
+<form method="POST" action="/plan/finalize" class="finalize-form">
+  <button type="submit" class="btn btn-primary btn-large">Finalize Plan & Get Grocery List →</button>
+</form>
+
+<script>
+async function approveSlot(idx) {
+  const res = await fetch('/api/approve', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ slotIndex: idx })
+  });
+  const data = await res.json();
+  if (data.ok) {
+    const card = document.getElementById('slot-' + idx);
+    card.querySelector('.card-status').className = 'card-status status-approved';
+    card.querySelector('.card-status').textContent = 'approved';
+    card.querySelector('.btn-approve').disabled = true;
+    card.querySelector('.btn-approve').textContent = '✅ Approved';
+  }
+}
+
+async function showSwaps(idx, currentCode, proteinType) {
+  const panel = document.getElementById('swaps-' + idx);
+  if (panel.style.display === 'block') { panel.style.display = 'none'; return; }
+
+  const res = await fetch('/api/get-swaps', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ currentCode, proteinType })
+  });
+  const data = await res.json();
+  const list = panel.querySelector('.swap-list');
+  list.innerHTML = '';
+
+  data.candidates.forEach(function(c) {
+    const btn = document.createElement('button');
+    btn.className = 'btn btn-swap-choice';
+    btn.textContent = c.title + ' (' + c.proteinType + ', ' + c.cookTime + ' min)';
+    btn.onclick = function() { doSwap(idx, c.code); };
+    list.appendChild(btn);
+  });
+
+  panel.style.display = 'block';
+}
+
+async function doSwap(idx, newCode) {
+  const res = await fetch('/api/swap', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ slotIndex: idx, newCode: newCode })
+  });
+  const data = await res.json();
+  if (data.ok) {
+    location.reload(); // simplest way to refresh the card
+  }
+}
+
+async function vetoSlot(idx) {
+  if (!confirm('Veto this recipe? It will be permanently excluded until you remove the veto from History.')) return;
+  const res = await fetch('/api/veto', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ slotIndex: idx })
+  });
+  const data = await res.json();
+  if (data.ok) {
+    location.reload();
+  }
+}
+</script>
+
+<%- include('footer') %>

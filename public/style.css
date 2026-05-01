@@ -1,0 +1,186 @@
+/* ── Myers Dinner Planner ── */
+:root {
+  --clr-primary: #2d6a4f;
+  --clr-primary-light: #40916c;
+  --clr-primary-bg: #d8f3dc;
+  --clr-accent: #e76f51;
+  --clr-bg: #fafaf8;
+  --clr-card: #ffffff;
+  --clr-text: #2d3436;
+  --clr-muted: #636e72;
+  --clr-border: #dfe6e9;
+  --radius: 8px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--clr-bg);
+  color: var(--clr-text);
+  line-height: 1.6;
+}
+
+.container { max-width: 900px; margin: 0 auto; padding: 20px; }
+
+/* ── Nav ── */
+.top-nav {
+  background: var(--clr-primary);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px;
+}
+.top-nav .logo { color: white; text-decoration: none; font-size: 1.2rem; font-weight: 700; }
+.nav-links a { color: rgba(255,255,255,0.85); text-decoration: none; margin-left: 20px; }
+.nav-links a:hover { color: white; }
+
+/* ── Hero ── */
+.hero { text-align: center; padding: 48px 0 32px; }
+.hero h1 { font-size: 2rem; margin-bottom: 8px; }
+.subtitle { color: var(--clr-muted); margin-bottom: 16px; }
+
+/* ── Steps Overview ── */
+.steps-overview { display: flex; gap: 16px; margin: 24px 0 40px; flex-wrap: wrap; }
+.step-card {
+  flex: 1; min-width: 220px;
+  background: var(--clr-card);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius);
+  padding: 20px; text-align: center;
+}
+.step-num {
+  width: 36px; height: 36px; line-height: 36px;
+  background: var(--clr-primary); color: white;
+  border-radius: 50%; margin: 0 auto 12px; font-weight: 700;
+}
+
+/* ── Buttons ── */
+.btn {
+  display: inline-block; padding: 8px 16px;
+  border: none; border-radius: var(--radius);
+  font-size: 0.95rem; cursor: pointer;
+  text-decoration: none; transition: 0.2s;
+}
+.btn-primary { background: var(--clr-primary); color: white; }
+.btn-primary:hover { background: var(--clr-primary-light); }
+.btn-secondary { background: var(--clr-border); color: var(--clr-text); }
+.btn-large { padding: 12px 28px; font-size: 1.1rem; }
+.btn-approve { background: #00b894; color: white; }
+.btn-swap { background: #0984e3; color: white; }
+.btn-veto { background: var(--clr-accent); color: white; }
+.btn-sm { padding: 4px 10px; font-size: 0.85rem; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+
+/* ── Forms ── */
+.intake-form { max-width: 700px; }
+.form-section { margin-bottom: 24px; }
+.form-section label { display: block; margin-bottom: 6px; }
+.form-section select, .form-section input[type="text"],
+.form-section input[type="number"], .form-section textarea {
+  width: 100%; padding: 8px 12px;
+  border: 1px solid var(--clr-border); border-radius: var(--radius);
+  font-size: 0.95rem;
+}
+.form-section textarea { resize: vertical; }
+.hint { font-size: 0.85rem; color: var(--clr-muted); margin-top: 4px; }
+.day-checks { display: flex; flex-wrap: wrap; gap: 12px; }
+.check-label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+.day-grid { display: flex; flex-direction: column; gap: 8px; }
+.day-row { display: flex; align-items: center; gap: 12px; }
+.day-name { width: 90px; font-weight: 600; }
+.servings-input { width: 60px !important; }
+.constraint-input { flex: 1; }
+
+/* ── Meal Cards (Step 2) ── */
+.meal-cards { display: flex; flex-direction: column; gap: 16px; margin-bottom: 24px; }
+.meal-card {
+  background: var(--clr-card);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; background: var(--clr-primary-bg);
+}
+.card-day { font-weight: 700; font-size: 1.05rem; }
+.card-status { padding: 2px 10px; border-radius: 12px; font-size: 0.8rem; font-weight: 600; }
+.status-pending { background: #ffeaa7; color: #6c5ce7; }
+.status-approved { background: #00b894; color: white; }
+.card-body { padding: 16px; }
+.card-body h3 { margin-bottom: 8px; }
+.recipe-desc { color: var(--clr-muted); margin-bottom: 8px; }
+.recipe-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.tag {
+  display: inline-block; padding: 2px 8px;
+  background: var(--clr-border); border-radius: 4px;
+  font-size: 0.8rem;
+}
+.tag-gf { background: #a8e6cf; }
+.tag-df { background: #ffd3b6; }
+.constraint-note { color: var(--clr-accent); font-size: 0.9rem; }
+.recipe-notes { font-size: 0.9rem; color: var(--clr-muted); margin-top: 4px; }
+.card-actions { padding: 12px 16px; display: flex; gap: 8px; border-top: 1px solid var(--clr-border); }
+
+/* Swap panel */
+.swap-panel { padding: 12px 16px; background: #f8f9fa; border-top: 1px solid var(--clr-border); }
+.swap-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.btn-swap-choice {
+  text-align: left; padding: 8px 12px;
+  background: white; border: 1px solid var(--clr-border);
+  border-radius: var(--radius); cursor: pointer;
+  font-size: 0.9rem;
+}
+.btn-swap-choice:hover { background: #dfe6e9; }
+
+/* ── Step 3: Final Plan ── */
+.final-plan h1 { margin-bottom: 4px; }
+.plan-table, .grocery-section { margin: 24px 0; }
+table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--clr-border); }
+th { background: var(--clr-primary-bg); font-weight: 600; }
+.grocery-dept { margin-bottom: 20px; }
+.grocery-dept h3 { margin-bottom: 4px; }
+.aisle-tag { font-size: 0.85rem; color: var(--clr-muted); font-weight: 400; }
+.optional-item { opacity: 0.7; font-style: italic; }
+.recipe-refs { font-size: 0.8rem; color: var(--clr-muted); }
+.grocery-table { font-size: 0.93rem; }
+.final-actions { display: flex; gap: 12px; margin: 32px 0; flex-wrap: wrap; }
+
+/* ── History ── */
+.history-section { margin-bottom: 32px; }
+.history-section h2 { margin-bottom: 12px; border-bottom: 2px solid var(--clr-primary-bg); padding-bottom: 4px; }
+.veto-list { display: flex; flex-direction: column; gap: 8px; }
+.veto-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: var(--clr-card); border: 1px solid var(--clr-border); border-radius: var(--radius); }
+.saved-plan { background: var(--clr-card); border: 1px solid var(--clr-border); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
+.saved-plan ul { margin-left: 20px; }
+.actions { margin: 24px 0; display: flex; gap: 12px; }
+.plan-summary { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+.meal-chip { display: inline-block; padding: 2px 6px; background: var(--clr-primary-bg); border-radius: 4px; font-size: 0.8rem; margin-right: 4px; }
+
+/* ── Alerts ── */
+.alert { padding: 12px 16px; border-radius: var(--radius); margin-bottom: 16px; }
+.alert-info { background: #dfe6e9; border-left: 4px solid #0984e3; }
+
+/* ── Footer ── */
+footer { text-align: center; padding: 24px; color: var(--clr-muted); font-size: 0.85rem; }
+
+/* ── Print ── */
+@media print {
+  .top-nav, footer, .no-print, .card-actions, .swap-panel { display: none !important; }
+  body { background: white; }
+  .container { max-width: 100%; }
+  .meal-card { break-inside: avoid; }
+  .grocery-dept { break-inside: avoid; }
+}
+
+/* ── Responsive ── */
+@media (max-width: 600px) {
+  .steps-overview { flex-direction: column; }
+  .day-row { flex-wrap: wrap; }
+  .day-name { width: 100%; }
+  .card-actions { flex-wrap: wrap; }
+  .final-actions { flex-direction: column; }
+}
